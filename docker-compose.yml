@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  library-db:
+    image: postgres:latest
+    container_name: library-db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: library
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./db/create_schema.sql:/docker-entrypoint-initdb.d/create_schema.sql
+    networks:
+      - book-search-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: user@domain.com
+      PGADMIN_DEFAULT_PASSWORD: SuperSecret
+    ports:
+      - "80:80"
+    depends_on:
+      - library-db
+    networks:
+      - book-search-network
+
+volumes:
+  postgres_data:
+
+networks:
+  book-search-network:
+    driver: bridge
